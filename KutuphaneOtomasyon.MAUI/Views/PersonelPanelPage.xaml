@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.PersonelPanelPage"
+             x:DataType="viewmodels:PersonelPanelPageViewModel"
+             Title="Personel Paneli"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Resources>
+        <Style x:Key="SidebarClickableBorderStyle" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="#F8F9FA"/>
+            <Setter Property="Stroke" Value="#DEE2E6"/>
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="HeightRequest" Value="50"/>
+            <Setter Property="HorizontalOptions" Value="Fill"/>
+            <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal" />
+                        <VisualState Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#E9ECEF" />
+                                <Setter Property="Stroke" Value="#ADB5BD" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarIconStyle" TargetType="Image">
+            <Setter Property="HeightRequest" Value="20"/>
+            <Setter Property="WidthRequest" Value="20"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalOptions" Value="Center"/>
+        </Style>
+
+        <Style x:Key="SidebarLabelStyle" TargetType="Label">
+            <Setter Property="TextColor" Value="#495057"/>
+            <Setter Property="VerticalOptions" Value="Center"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,2" Radius="5" Opacity="0.1"/>
+            </Border.Shadow>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Personel Paneli" FontSize="22" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" HorizontalOptions="Start" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="#F0F2F5" Padding="8" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="user_avatar.png" WidthRequest="32" HeightRequest="32" Aspect="AspectFill">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="16,16" RadiusX="16" RadiusY="16" />
+                                </Image.Clip>
+                            </Image>
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="{Binding PersonelAdiSoyadi}" FontSize="14" FontAttributes="Bold" TextColor="#333333" />
+                                <Label Text="Personel" FontSize="12" TextColor="#666666" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <Border Grid.Column="0" BackgroundColor="White" WidthRequest="280" StrokeThickness="0">
+                <VerticalStackLayout Padding="20,30" Spacing="15">
+                    <Border Style="{StaticResource SidebarClickableBorderStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToKitaplarPageCommand}"/>
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout>
+                            <Image Source="kitap_icon.png" Style="{StaticResource SidebarIconStyle}"/>
+                            <Label Text="Kitaplar" Style="{StaticResource SidebarLabelStyle}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource SidebarClickableBorderStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToUyelerPageCommand}"/>
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout>
+                            <Image Source="uyeler_icon.png" Style="{StaticResource SidebarIconStyle}"/>
+                            <Label Text="Üyeler" Style="{StaticResource SidebarLabelStyle}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource SidebarClickableBorderStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToOduncVermePageCommand}"/>
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout>
+                            <Image Source="odunc_ver_icon.png" Style="{StaticResource SidebarIconStyle}"/>
+                            <Label Text="Ödünç Verme İşlemi" Style="{StaticResource SidebarLabelStyle}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource SidebarClickableBorderStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToOduncVerilenKitaplarCommand}"/>
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout>
+                            <Image Source="odunc_liste_icon.png" Style="{StaticResource SidebarIconStyle}"/>
+                            <Label Text="Ödünç Verilen Kitaplar" Style="{StaticResource SidebarLabelStyle}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource SidebarClickableBorderStyle}" Margin="0,20,0,0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LogoutCommand}"/>
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout>
+                            <Image Source="cikis_icon.png" Style="{StaticResource SidebarIconStyle}"/>
+                            <Label Text="Çıkış Yap" Style="{StaticResource SidebarLabelStyle}"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <ScrollView Grid.Column="1" Padding="30">
+                <VerticalStackLayout Spacing="20">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                        <Border Grid.Column="0" BackgroundColor="White" Padding="25" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="15" Opacity="0.08"/>
+                            </Border.Shadow>
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Toplam Kitap" FontSize="18" TextColor="#6c757d" />
+                                <Label Text="{Binding ToplamKitapSayisi}" FontSize="40" FontAttributes="Bold" TextColor="#343a40" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Padding="25" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                            <Border.Shadow>
+                                <Shadow Brush="Black" Offset="0,4" Radius="15" Opacity="0.08"/>
+                            </Border.Shadow>
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Toplam Üye" FontSize="18" TextColor="#6c757d" />
+                                <Label Text="{Binding ToplamUyeSayisi}" FontSize="40" FontAttributes="Bold" TextColor="#343a40" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#4A90E2" Margin="0,50,0,0"/>
+
+                    <Label Text="İşlemlerinize sol menüden devam edebilirsiniz." IsVisible="{Binding IsBusy, Converter={toolkit:InvertedBoolConverter}}" Margin="0,50,0,0" HorizontalOptions="Center" TextColor="#888888" FontSize="16"/>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.BildirimlerPage"
+             x:DataType="viewmodels:BildirimlerViewModel"
+             Title="Bildirimlerim">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadBildirimlerCommand}"/>
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0">
+            <Grid ColumnDefinitions="Auto, *">
+                <Button Grid.Column="0" Text="← Geri Dön" Command="{Binding GoBackCommand}" BackgroundColor="#6C757D" TextColor="White" CornerRadius="8" />
+                <Label Grid.Column="1" Text="Bildirimlerim" FontSize="22" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding BildirimListesi}" Margin="10"
+                        EmptyView="Okunmamış bildiriminiz bulunmamaktadır.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Bildirim">
+                    <Border Padding="15" Margin="5" StrokeShape="RoundRectangle 8" StrokeThickness="1" BackgroundColor="#FAFAFA">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding Turu}" Value="{x:Static models:BildirimTuru.Gecikme}">
+                                <Setter Property="BackgroundColor" Value="#FFF1F0" />
+                                <Setter Property="Stroke" Value="#FFCCC7" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding Turu}" Value="{x:Static models:BildirimTuru.Hatirlatma}">
+                                <Setter Property="BackgroundColor" Value="#FFFBE6" />
+                                <Setter Property="Stroke" Value="#FFE58F" />
+                            </DataTrigger>
+                        </Border.Triggers>
+
+                        <HorizontalStackLayout Spacing="15">
+                            <Image Aspect="AspectFit" HeightRequest="24">
+                                <Image.Source>
+                                    <FontImageSource FontFamily="OpenSansSemibold" Glyph="🔔" Color="Gray"/>
+                                </Image.Source>
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image" Binding="{Binding Turu}" Value="{x:Static models:BildirimTuru.Gecikme}">
+                                        <Setter Property="Source">
+                                            <FontImageSource FontFamily="OpenSansSemibold" Glyph="🔔" Color="Red" />
+                                        </Setter>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Image" Binding="{Binding Turu}" Value="{x:Static models:BildirimTuru.Hatirlatma}">
+                                        <Setter Property="Source">
+                                            <FontImageSource FontFamily="OpenSansSemibold" Glyph="🔔" Color="#FAAD14" />
+                                        </Setter>
+                                    </DataTrigger>
+                                </Image.Triggers>
+                            </Image>
+                            <Label Text="{Binding Mesaj}" VerticalOptions="Center" LineBreakMode="WordWrap"/>
+                        </HorizontalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>

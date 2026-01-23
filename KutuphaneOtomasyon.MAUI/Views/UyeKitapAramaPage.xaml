@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.UyeKitapAramaPage"
+             x:DataType="viewmodels:UyeKitapAramaViewModel"
+             Title="Kitap Arama">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadKitaplarCommand}"/>
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0">
+            <Grid ColumnDefinitions="Auto, *">
+                <Button Grid.Column="0" Text="← Geri Dön" Command="{Binding GoBackCommand}" BackgroundColor="#6C757D" TextColor="White" CornerRadius="8" />
+                <Label Grid.Column="1" Text="Kitap Arama" FontSize="22" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*, Auto" Padding="10, 10, 10, 0" ColumnSpacing="10">
+            <SearchBar Grid.Column="0" Placeholder="Ad, yazar veya yayınevi ile ara..." Text="{Binding AramaMetni, Mode=TwoWay}" />
+            <HorizontalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="Favorilerim" VerticalOptions="Center"/>
+                <Switch IsToggled="{Binding SadeceFavorileriGoster, Mode=TwoWay}" OnColor="Gold"/>
+            </HorizontalStackLayout>
+        </Grid>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding GorunenKitaplar}" Margin="10"
+                        EmptyView="Aradığınız kriterlere uygun kitap bulunamadı.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewmodels:KitapViewModel">
+                    <Border Stroke="#DDDDDD" StrokeThickness="1" Padding="15" Margin="5" StrokeShape="RoundRectangle 8">
+                        <Grid ColumnDefinitions="*,Auto" RowSpacing="5">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="{Binding Ad}" FontSize="16" FontAttributes="Bold" />
+                                <Label Text="{Binding Yazar, StringFormat='Yazar: {0}'}" TextColor="Gray" />
+                                <Label Text="{Binding Yayinevi, StringFormat='Yayınevi: {0}'}" TextColor="Gray" FontSize="12" />
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="1" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:UyeKitapAramaViewModel}}, Path=FavoriToggleCommand}" 
+                                    CommandParameter="{Binding .}" 
+                                    BackgroundColor="Transparent" 
+                                    BorderWidth="0">
+
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="OpenSansSemibold" Glyph="★" Color="Gray"/>
+                                </Button.ImageSource>
+
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
+                                        <Setter Property="ImageSource">
+                                            <FontImageSource FontFamily="OpenSansSemibold" Glyph="★" Color="Gold"/>
+                                        </Setter>
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36121.58
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KutuphaneOtomasyon.API", "KutuphaneOtomasyon.API\KutuphaneOtomasyon.API.csproj", "{4DFF0A51-FCC5-455C-AECA-F59A201D4980}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KutuphaneOtomasyon.Core", "KutuphaneOtomasyon.Core\KutuphaneOtomasyon.Core.csproj", "{F6E0FBCA-874F-4575-8188-55426E3BBACD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KutuphaneOtomasyon.MAUI", "KutuphaneOtomasyon.MAUI\KutuphaneOtomasyon.MAUI.csproj", "{5D3736B6-3800-4497-A4A3-2240E8B06B8B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4DFF0A51-FCC5-455C-AECA-F59A201D4980}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DFF0A51-FCC5-455C-AECA-F59A201D4980}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DFF0A51-FCC5-455C-AECA-F59A201D4980}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DFF0A51-FCC5-455C-AECA-F59A201D4980}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F6E0FBCA-874F-4575-8188-55426E3BBACD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F6E0FBCA-874F-4575-8188-55426E3BBACD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F6E0FBCA-874F-4575-8188-55426E3BBACD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F6E0FBCA-874F-4575-8188-55426E3BBACD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D3736B6-3800-4497-A4A3-2240E8B06B8B}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0D462FDE-E606-4985-A187-DB8840BBDB1C}
+	EndGlobalSection
+EndGlobal

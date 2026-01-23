@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:KutuphaneOtomasyon.MAUI.Converters"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.OduncListesiPage"
+             x:DataType="viewmodels:OduncListesiPageViewModel"
+             Title="Ödünç Verilen Kitaplar"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadOduncIslemleriCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <converters:NotTeslimEdildiConverter x:Key="NotTeslimEdildiConverter" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *" Margin="20" RowSpacing="15">
+        <Border Grid.Row="0" Padding="10" BackgroundColor="White" StrokeShape="RoundRectangle 10">
+            <Grid ColumnDefinitions="Auto, *">
+                <Button Grid.Column="0" Text="← Geri Dön" Command="{Binding GoBackCommand}" BackgroundColor="#6C757D" TextColor="White" CornerRadius="8" />
+                <Label Grid.Column="1" Text="Ödünç Verilen Kitaplar" FontSize="24" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" TextColor="#333333" />
+            </Grid>
+        </Border>
+
+        <HorizontalStackLayout Grid.Row="1" Spacing="10" HorizontalOptions="Center">
+            <Button Text="Tümü" Command="{Binding FiltreleCommand}" CommandParameter="Tümü"/>
+            <Button Text="Gecikmişler" Command="{Binding FiltreleCommand}" CommandParameter="Gecikmiş" BackgroundColor="IndianRed" TextColor="White"/>
+            <Button Text="Teslim Edilmedi" Command="{Binding FiltreleCommand}" CommandParameter="Teslim Edilmedi" BackgroundColor="Goldenrod" TextColor="White"/>
+        </HorizontalStackLayout>
+
+        <SearchBar Grid.Row="2" Placeholder="Kitap, yazar, üye, TC, telefon veya ISBN ile ara..." Text="{Binding AramaMetni, Mode=TwoWay}" />
+
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" VerticalOptions="Center" Color="#4A90E2"/>
+
+        <Border Grid.Row="3" BackgroundColor="White" Padding="15" StrokeShape="RoundRectangle 10" StrokeThickness="0">
+            <Grid RowDefinitions="Auto, *">
+                <Grid Grid.Row="0" ColumnDefinitions="3*, 2.5*, 1.2*, 1.2*, 1*, Auto" Padding="10" BackgroundColor="#F5F5F5">
+                    <Label Grid.Column="0" Text="KİTAP BİLGİLERİ" FontAttributes="Bold" />
+                    <Label Grid.Column="1" Text="ÜYE BİLGİLERİ" FontAttributes="Bold" />
+                    <Label Grid.Column="2" Text="ALIŞ TARİHİ" FontAttributes="Bold" />
+                    <Label Grid.Column="3" Text="TESLİM TARİHİ" FontAttributes="Bold" />
+                    <Label Grid.Column="4" Text="DURUM" FontAttributes="Bold" />
+                    <Label Grid.Column="5" Text="İŞLEM" FontAttributes="Bold" />
+                </Grid>
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding GoruntulenenOduncIslemleri}" EmptyView="Gösterilecek ödünç işlemi bulunamadı.">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:OduncIslemi">
+                            <Grid ColumnDefinitions="3*, 2.5*, 1.2*, 1.2*, 1*, Auto" Padding="10" ColumnSpacing="10">
+
+                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding Kitap.Ad}" FontAttributes="Bold"/>
+                                    <Label Text="{Binding Kitap.Yazar, StringFormat='Yazar: {0}'}" FontSize="Micro"/>
+                                    <Label Text="{Binding Kitap.ISBN, StringFormat='ISBN: {0}'}" FontSize="Micro"/>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <HorizontalStackLayout Spacing="5">
+                                        <Label Text="{Binding Uye.Ad}" FontAttributes="Bold"/>
+                                        <Label Text="{Binding Uye.Soyad}" FontAttributes="Bold"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Uye.Tc, StringFormat='TC: {0}'}" FontSize="Micro"/>
+                                    <Label Text="{Binding Uye.Telefon, StringFormat='Tel: {0}'}" FontSize="Micro"/>
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="2" Text="{Binding AlisTarihi, StringFormat='{0:dd.MM.yyyy}'}" VerticalOptions="Center" />
+                                <Label Grid.Column="3" Text="{Binding TeslimTarihi, StringFormat='{0:dd.MM.yyyy}'}" VerticalOptions="Center" />
+                                <Label Grid.Column="4" Text="{Binding Durum}" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Durum}" Value="{x:Static models:TeslimDurumu.Gecikmis}">
+                                            <Setter Property="TextColor" Value="Red" />
+                                            <Setter Property="FontAttributes" Value="Bold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Button Grid.Column="5" Text="Geri Al" 
+                                        IsVisible="{Binding Durum, Converter={StaticResource NotTeslimEdildiConverter}}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:OduncListesiPageViewModel}}, Path=GeriAlCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="ForestGreen" TextColor="White" Padding="10,5" HeightRequest="40" VerticalOptions="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

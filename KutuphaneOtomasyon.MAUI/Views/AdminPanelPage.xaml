@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:services="clr-namespace:KutuphaneOtomasyon.MAUI.Services"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.AdminPanelPage"
+             x:DataType="viewmodels:AdminPanelPageViewModel"
+             Title="Yönetici Paneli"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadDashboardDataCommand}" />
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <Style x:Key="CommonShadowStyle" TargetType="Border">
+            <Setter Property="Shadow">
+                <Setter.Value>
+                    <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="#666666" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Kütüphane Otomasyonu" FontSize="20" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" HorizontalOptions="Start" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="15" VerticalOptions="Center">
+                    <Border BackgroundColor="#F0F2F5" Padding="8" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="user_avatar.png" WidthRequest="32" HeightRequest="32" Aspect="AspectFill">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="16,16" RadiusX="16" RadiusY="16" />
+                                </Image.Clip>
+                            </Image>
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="{Binding AdminAdiSoyadi}" FontSize="14" FontAttributes="Bold" TextColor="#333333" />
+                                <Label Text="Yönetici" FontSize="12" TextColor="#666666" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <Border Grid.Column="0" BackgroundColor="White" WidthRequest="250" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}">
+                <VerticalStackLayout Padding="20,30" Spacing="20">
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Image Source="library_icon.png" WidthRequest="30" HeightRequest="30" Aspect="AspectFit" />
+                        <Label Text="Kütüphane" FontSize="24" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <VerticalStackLayout Spacing="10" Margin="0,20,0,0">
+                        <Button Text="Yönetim Paneli" Style="{StaticResource SidebarButtonStyle}" />
+                        <Button Text="Kitaplar" Style="{StaticResource SidebarButtonStyle}" Command="{Binding GoToBooksCommand}" />
+                        <Button Text="Üyeler" Style="{StaticResource SidebarButtonStyle}" Command="{Binding GoToMembersCommand}" />
+                        <Button Text="Personeller" Style="{StaticResource SidebarButtonStyle}" Command="{Binding GoToStaffCommand}" />
+                        <Button Text="Çıkış Yap" Style="{StaticResource SidebarButtonStyle}" Command="{Binding LogoutCommand}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <ScrollView Grid.Column="1" Padding="20">
+                <VerticalStackLayout Spacing="20">
+                    <Label Text="Yönetim Paneli" FontSize="28" FontAttributes="Bold" TextColor="#333333" />
+                    <Border BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                        <Label Text="{Binding AdminAdiSoyadi, StringFormat='Hoş geldiniz, {0}!'}" FontSize="18" TextColor="#333333" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="15" RowSpacing="15">
+                        <Border Grid.Column="0" BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Toplam Kitap" FontSize="14" TextColor="#666666" />
+                                <Label Text="{Binding ToplamKitapSayisi}" FontSize="28" FontAttributes="Bold" TextColor="#333333" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Ödünç Verilen Kitaplar" FontSize="14" TextColor="#666666" />
+                                <Label Text="{Binding OduncVerilenKitapSayisi}" FontSize="28" FontAttributes="Bold" TextColor="#333333" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Gecikmiş Kitaplar" FontSize="14" TextColor="#666666" />
+                                <Label Text="{Binding GecikmisKitapSayisi}" FontSize="28" FontAttributes="Bold" TextColor="#333333" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="15" RowSpacing="15">
+                        <Border Grid.Column="0" BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Kullanıcı İstatistikleri" FontSize="18" FontAttributes="Bold" TextColor="#333333" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Toplam Üye" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="1" Text="{Binding ToplamUyeSayisi}" FontAttributes="Bold" TextColor="#333333" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Personel" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="1" Text="{Binding PersonelSayisi}" FontAttributes="Bold" TextColor="#333333" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Yöneticiler" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="1" Text="{Binding YoneticiSayisi}" FontAttributes="Bold" TextColor="#333333" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Padding="20" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}" StrokeShape="RoundRectangle 10">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Kitap Türleri" FontSize="18" FontAttributes="Bold" TextColor="#333333" />
+                                <CollectionView ItemsSource="{Binding KitapTurleri}">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="services:BookCategoryCount">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                <Label Text="{Binding CategoryName}" TextColor="#333333" />
+                                                <Label Grid.Column="1" Text="{Binding Count}" FontAttributes="Bold" TextColor="#333333" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

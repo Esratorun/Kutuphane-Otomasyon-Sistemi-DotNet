@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="KutuphaneOtomasyon.MAUI.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:KutuphaneOtomasyon.MAUI.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Title="KutuphaneOtomasyon.MAUI">
+
+    <ShellContent
+        Title="Açılış"
+        ContentTemplate="{DataTemplate views:AcilisSayfasi}"
+        Route="AcilisSayfasi" />
+
+    <ShellContent
+        Title="Giriş"
+        ContentTemplate="{DataTemplate views:GirisPage}"
+        Route="GirisPage" />
+
+    <ShellContent
+        Title="Kayıt Ol"
+        ContentTemplate="{DataTemplate views:KayitPage}"
+        Route="KayitPage" />
+
+    <ShellContent
+        Title="Yönetim Paneli"
+        ContentTemplate="{DataTemplate views:AdminPanelPage}"
+        Route="AdminPanelPage" />
+
+    <ShellContent
+        Title="Personel Paneli"
+        ContentTemplate="{DataTemplate views:PersonelPanelPage}"
+        Route="PersonelPanelPage" />
+
+    <ShellContent
+        Title="Üye Paneli"
+        ContentTemplate="{DataTemplate views:UyePanelPage}"
+        Route="UyePanelPage" />
+
+</Shell>

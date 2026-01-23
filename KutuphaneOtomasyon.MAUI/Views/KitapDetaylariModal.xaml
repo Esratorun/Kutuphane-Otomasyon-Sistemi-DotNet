@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.KitapDetaylariModal"
+             BackgroundColor="Transparent"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+    <Grid HorizontalOptions="Center" VerticalOptions="Center">
+        <Border BackgroundColor="White"
+                Padding="30"
+                WidthRequest="600"
+                StrokeThickness="0"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="15"/>
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Offset="0,5" Radius="10" Opacity="0.3" Brush="Black" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Kitap Detayları"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="#333333"
+                           VerticalOptions="Center" />
+                    <ImageButton Grid.Column="1" Source="x_icon.png"
+                                 WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                                 HorizontalOptions="End" VerticalOptions="Start"
+                                 Clicked="OnCloseButtonClicked" />
+                </Grid>
+
+                <ScrollView HeightRequest="350">
+                    <VerticalStackLayout Spacing="15">
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                            <Image Grid.Row="0" Grid.Column="0" Source="book_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="0" Grid.Column="1" Text="Kitap Adı:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="0" Grid.Column="2" x:Name="KitapAdiLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="1" Grid.Column="0" Source="user_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="Yazar:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="1" Grid.Column="2" x:Name="YazarLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="2" Grid.Column="0" Source="category_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="Tür:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="2" Grid.Column="2" x:Name="TurLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="3" Grid.Column="0" Source="publisher_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="3" Grid.Column="1" Text="Yayınevi:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="3" Grid.Column="2" x:Name="YayineviLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="4" Grid.Column="0" Source="barcode_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="4" Grid.Column="1" Text="ISBN:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="4" Grid.Column="2" x:Name="ISBNLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="5" Grid.Column="0" Source="pages_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="5" Grid.Column="1" Text="Sayfa Sayısı:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="5" Grid.Column="2" x:Name="SayfaSayisiLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="6" Grid.Column="0" Source="calendar_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="6" Grid.Column="1" Text="Basım Yılı:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="6" Grid.Column="2" x:Name="BasimYiliLabel" TextColor="#333333" />
+
+                            <Image Grid.Row="7" Grid.Column="0" Source="stock_icon.png" WidthRequest="20" HeightRequest="20" Aspect="AspectFit" VerticalOptions="Center" />
+                            <Label Grid.Row="7" Grid.Column="1" Text="Mevcut Adet:" FontAttributes="Bold" TextColor="#666666" />
+                            <Label Grid.Row="7" Grid.Column="2" x:Name="MevcutAdetLabel" TextColor="#333333" />
+                        </Grid>
+
+                        <Label Text="Açıklama:" FontAttributes="Bold" TextColor="#666666" />
+                        <Label x:Name="AciklamaLabel" TextColor="#333333" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <Button Text="Kapat"
+                        BackgroundColor="#4A90E2"
+                        TextColor="White"
+                        CornerRadius="8"
+                        FontAttributes="Bold"
+                        Clicked="OnCloseButtonClicked"
+                        HorizontalOptions="Center"
+                        WidthRequest="120" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

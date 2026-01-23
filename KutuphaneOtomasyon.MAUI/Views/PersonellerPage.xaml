@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.PersonellerPage"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:DataType="viewmodels:PersonellerPageViewModel"
+             Title="Personeller Sayfası"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Behaviors>
+        <!-- Sayfa ilk yüklendiğinde personelleri çekmek için -->
+        <toolkit:EventToCommandBehavior
+            EventName="Appearing"
+            Command="{Binding LoadPersonellerCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, Auto, *, Auto" Margin="20">
+
+        <!-- Başlık ve Üst Butonlar Alanı -->
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+            <Border.Shadow>
+                <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="Auto, *, Auto">
+                <!-- Geri Dön Butonu -->
+                <Button Grid.Column="0" Text="← Geri Dön" Command="{Binding GeriDonCommand}"
+                        BackgroundColor="#6C757D" TextColor="White" CornerRadius="8"
+                        HeightRequest="45" WidthRequest="120"
+                        HorizontalOptions="Start" VerticalOptions="Center" />
+
+                <Label Grid.Column="1" Text="Personel Yönetimi"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center"
+                       TextColor="#333333" />
+
+                <!-- Yeni Personel Ekle Butonu -->
+                <Button Grid.Column="2" Text="+ Yeni Personel" Command="{Binding AddPersonelCommand}"
+                        BackgroundColor="#28A745" TextColor="White" CornerRadius="8"
+                        HeightRequest="45" WidthRequest="120"
+                        HorizontalOptions="End" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Arama Çubuğu Alanı -->
+        <Border Grid.Row="1" BackgroundColor="White" Padding="10" HeightRequest="55" VerticalOptions="Center" HorizontalOptions="FillAndExpand" StrokeShape="RoundRectangle 8" Margin="0,15,0,15">
+            <Border.Shadow>
+                <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+            </Border.Shadow>
+            <SearchBar x:Name="SearchSearchBar" Placeholder="Personel adı, soyadı veya TC ile ara..."
+                       Text="{Binding SearchText}"
+                       BackgroundColor="Transparent"
+                       Margin="-10">
+                <SearchBar.Behaviors>
+                    <!-- TextChanged olayını SearchPersonellerCommand'a bağla -->
+                    <toolkit:EventToCommandBehavior
+                        EventName="TextChanged"
+                        Command="{Binding SearchPersonellerCommand}"
+                        CommandParameter="{Binding Text, Source={x:Reference SearchSearchBar}}" />
+                </SearchBar.Behaviors>
+            </SearchBar>
+        </Border>
+
+        <!-- Yükleme Göstergesi -->
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Color="#4A90E2"/>
+
+        <!-- Personeller Listesi (Collection View) Alanı -->
+        <Border Grid.Row="2" BackgroundColor="White" Padding="15" StrokeShape="RoundRectangle 10" StrokeThickness="0">
+            <Border.Shadow>
+                <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+            </Border.Shadow>
+            <Grid RowDefinitions="Auto, *" RowSpacing="5">
+                <!-- Başlık Satırı -->
+                <Grid Grid.Row="0" ColumnDefinitions="1.5*, 1.5*, 2*, 1.5*, 1.5*, Auto" BackgroundColor="#F5F5F5" Padding="10,5" RowSpacing="0" ColumnSpacing="5">
+                    <Label Grid.Column="0" Text="AD" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                    <Label Grid.Column="1" Text="SOYAD" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                    <Label Grid.Column="2" Text="E-POSTA" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                    <Label Grid.Column="3" Text="TELEFON" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                    <Label Grid.Column="4" Text="TC KİMLİK NO" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                    <Label Grid.Column="5" Text="İŞLEMLER" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="End" TextColor="#333333" />
+                </Grid>
+
+                <!-- Veri Satırları -->
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Personeller}"
+                                EmptyView="Hiç personel bulunamadı.">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="1" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Yonetim">
+                            <Border StrokeThickness="0.5" Stroke="#E0E0E0" Padding="10,5" BackgroundColor="White">
+                                <Grid ColumnDefinitions="1.5*, 1.5*, 2*, 1.5*, 1.5*, Auto" ColumnSpacing="5" HeightRequest="50">
+                                    <Label Grid.Column="0" Text="{Binding Ad}" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="1" Text="{Binding Soyad}" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="2" Text="{Binding Email}" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="3" Text="{Binding Telefon}" VerticalOptions="Center" TextColor="#333333" />
+                                    <Label Grid.Column="4" Text="{Binding Tc}" VerticalOptions="Center" TextColor="#333333" />
+                                    <HorizontalStackLayout Grid.Column="5" Spacing="5" HorizontalOptions="End" VerticalOptions="Center">
+                                        <Button Text="Güncelle" Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PersonellerPageViewModel}}, Path=UpdatePersonelCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#007ACC" TextColor="White" CornerRadius="5"
+                                                HeightRequest="35" WidthRequest="80" Padding="0"/>
+                                        <Button Text="Sil" Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PersonellerPageViewModel}}, Path=DeletePersonelCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#DC3545" TextColor="White" CornerRadius="5"
+                                                HeightRequest="35" WidthRequest="60" Padding="0"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.KitapDuzenleEkleModal"
+             BackgroundColor="Transparent"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+    <Grid HorizontalOptions="Center" VerticalOptions="Center">
+        <Border BackgroundColor="White"
+                Padding="30"
+                WidthRequest="600"
+             
+                StrokeThickness="0"
+                HorizontalOptions="Center"
+                VerticalOptions="Center">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="15"/>
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Offset="0,5" Radius="10" Opacity="0.3" Brush="Black" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label x:Name="ModalTitleLabel" Text="Yeni Kitap Ekle"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="#333333"
+                           VerticalOptions="Center" />
+                    <ImageButton Grid.Column="1" Source="x_icon.png"
+                                 WidthRequest="24" HeightRequest="24" Aspect="AspectFit"
+                                 HorizontalOptions="End" VerticalOptions="Start"
+                                 Clicked="OnCloseButtonClicked" />
+                </Grid>
+
+                <ScrollView HeightRequest="400">
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Kitap Adı*" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="AdEntry" Placeholder="Kitap adını giriniz" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Yazar*" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="YazarEntry" Placeholder="Yazar adını giriniz" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Tür*" FontAttributes="Bold" TextColor="#666666" />
+                        <Picker x:Name="KitapTuruPicker" Title="Kitap türü seçiniz">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>Roman</x:String>
+                                    <x:String>Bilim Kurgu</x:String>
+                                    <x:String>Fantastik</x:String>
+                                    <x:String>Tarih</x:String>
+                                    <x:String>Biyografi</x:String>
+                                    <x:String>Öykü</x:String>
+                                    <x:String>Şiir</x:String>
+                                    <x:String>Eğitim</x:String>
+                                    <x:String>Çocuk Kitapları</x:String>
+                                    <x:String>Diğer</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+
+                        <Label Text="Yayınevi*" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="YayineviEntry" Placeholder="Yayınevi adını giriniz" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="ISBN" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="ISBNEntry" Placeholder="ISBN giriniz" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Sayfa Sayısı" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="SayfaSayisiEntry" Placeholder="Sayfa sayısını giriniz" Keyboard="Numeric" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Basım Yılı" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="BasimYiliEntry" Placeholder="Basım yılını giriniz" Keyboard="Numeric" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Mevcut Adet" FontAttributes="Bold" TextColor="#666666" />
+                        <Entry x:Name="MevcutAdetEntry" Placeholder="Mevcut adet giriniz" Keyboard="Numeric" ClearButtonVisibility="WhileEditing" />
+
+                        <Label Text="Açıklama" FontAttributes="Bold" TextColor="#666666" />
+                        <Editor x:Name="AciklamaEditor" Placeholder="Kitap hakkında açıklama giriniz" HeightRequest="80" />
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="End">
+                    <Button Text="İptal"
+                            BackgroundColor="#FFCCCCCC"
+                            TextColor="#333333"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            Clicked="OnCloseButtonClicked"
+                            WidthRequest="100" />
+                    <Button x:Name="SaveButton" Text="Kaydet"
+                            BackgroundColor="#28A745"
+                            TextColor="White"
+                            CornerRadius="8"
+                            FontAttributes="Bold"
+                            Clicked="OnSaveButtonClicked"
+                            WidthRequest="100" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

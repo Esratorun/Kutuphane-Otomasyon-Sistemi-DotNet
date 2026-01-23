@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.UyeDuzenleEkleModal"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:DataType="viewmodels:UyeDuzenleEkleModalViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Title="{Binding PageTitle}"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Behaviors>
+        <!-- Sayfa yüklendiğinde ViewModel'deki LoadUyeCommand'ı çağır.
+             LoadUyeCommand, UyeId QueryProperty'si set edildiğinde otomatik çağrılacaktır,
+             ancak yine de Appearing'de tetiklemek genel bir iyi uygulamadır. -->
+        <toolkit:EventToCommandBehavior
+            EventName="Appearing"
+            Command="{Binding LoadUyeCommand}"
+            CommandParameter="{Binding UyeId}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+        <!-- Başlık ve Kapatma Butonu -->
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0" StrokeShape="RoundRectangle 10" Margin="0,0,0,15">
+            <Border.Shadow>
+                <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="*, Auto">
+                <Label Grid.Column="0" Text="{Binding PageTitle}"
+                       FontSize="22" FontAttributes="Bold" VerticalOptions="Center" TextColor="#333333" />
+                <Button Grid.Column="1" Text="X" Command="{Binding CloseModalCommand}"
+                        BackgroundColor="#DC3545" TextColor="White" CornerRadius="8"
+                        WidthRequest="40" HeightRequest="40" HorizontalOptions="End" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- İçerik Formu -->
+        <Border Grid.Row="1" BackgroundColor="White" Padding="20" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+            <Border.Shadow>
+                <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+            </Border.Shadow>
+            <ScrollView>
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Ad:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Ad}" Placeholder="Üye Adı" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
+
+                    <Label Text="Soyad:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Soyad}" Placeholder="Üye Soyadı" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
+
+                    <Label Text="E-posta:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Email}" Placeholder="E-posta Adresi" ClearButtonVisibility="WhileEditing" Keyboard="Email" />
+
+                    <Label Text="Telefon:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Telefon}" Placeholder="Telefon Numarası" ClearButtonVisibility="WhileEditing" Keyboard="Telephone" MaxLength="15" />
+
+                    <Label Text="TC Kimlik No:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Tc}" Placeholder="TC Kimlik Numarası" ClearButtonVisibility="WhileEditing" Keyboard="Numeric" MaxLength="11" />
+
+                    <Label Text="Şifre:" FontSize="16" TextColor="#333333" />
+                    <Entry Text="{Binding Uye.Sifre}" Placeholder="Şifre" IsPassword="True" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
+
+                    <!-- Yükleme Göstergesi -->
+                    <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       Color="#4A90E2" Margin="0,20"/>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+
+        <!-- Kaydet Butonu -->
+        <Button Grid.Row="2" Text="Kaydet" Command="{Binding SaveUyeCommand}"
+                BackgroundColor="#28A745" TextColor="White" CornerRadius="8"
+                HeightRequest="50" Margin="0,15,0,0"
+                HorizontalOptions="FillAndExpand" VerticalOptions="End" />
+    </Grid>
+</ContentPage>

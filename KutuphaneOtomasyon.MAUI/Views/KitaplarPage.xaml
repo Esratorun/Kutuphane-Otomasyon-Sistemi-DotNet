@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.KitaplarPage"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             x:DataType="viewmodels:KitaplarPageViewModel"
+             Title="Kitaplar"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="#F0F2F5">
+
+    <ContentPage.Resources>
+        <Style x:Key="CommonShadowStyle" TargetType="Border">
+            <Setter Property="Shadow">
+                <Setter.Value>
+                    <Shadow Offset="0,2" Radius="5" Opacity="0.2" Brush="Black" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#4A90E2" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HeightRequest" Value="45" />
+            <Setter Property="Padding" Value="15,0" />
+        </Style>
+
+        <Style x:Key="NewBookButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryActionButtonStyle}">
+            <Setter Property="BackgroundColor" Value="#28A745" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Üst Başlık Paneli -->
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Kütüphane Otomasyonu" FontSize="20" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" HorizontalOptions="Start" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="15" VerticalOptions="Center">
+                    <Button Text="Admin Paneli"
+                            Command="{Binding GoToAdminPanelCommand}"
+                            Style="{StaticResource PrimaryActionButtonStyle}"
+                            WidthRequest="150"
+                            HorizontalOptions="End"
+                            VerticalOptions="Center" />
+                    <ImageButton Source="bell_icon.png" WidthRequest="24" HeightRequest="24" Aspect="AspectFit" />
+                    <Border BackgroundColor="#F0F2F5" Padding="8" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="user_avatar.png" WidthRequest="32" HeightRequest="32" Aspect="AspectFill">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="16,16" RadiusX="16" RadiusY="16" />
+                                </Image.Clip>
+                            </Image>
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="Admin User" FontSize="14" FontAttributes="Bold" TextColor="#333333" />
+                                <Label Text="Yönetici" FontSize="12" TextColor="#666666" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Ana İçerik -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="20">
+                <!-- Arama ve Filtre Butonları -->
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+                    <Border Grid.Column="0" BackgroundColor="White" Padding="10" HeightRequest="45" VerticalOptions="Center" HorizontalOptions="FillAndExpand" StrokeShape="RoundRectangle 8" Style="{StaticResource CommonShadowStyle}">
+                        <SearchBar x:Name="SearchSearchBar" Placeholder="Kitap adı, yazar, yayınevi veya ISBN ara..."
+                                   Text="{Binding AramaMetni, Mode=TwoWay}"
+                                   SearchCommand="{Binding PerformSearchCommand}"
+                                   BackgroundColor="Transparent"
+                                   Margin="-10" />
+                    </Border>
+
+                    <Button Grid.Column="1" Text="Ara" Command="{Binding PerformSearchCommand}" WidthRequest="80" Style="{StaticResource PrimaryActionButtonStyle}" />
+                    <Button Grid.Column="2" Text="A-Z" Command="{Binding SortKitaplarAZCommand}" WidthRequest="60" Style="{StaticResource PrimaryActionButtonStyle}" />
+                    <Button Grid.Column="3" Text="Z-A" Command="{Binding SortKitaplarZACommand}" WidthRequest="60" Style="{StaticResource PrimaryActionButtonStyle}" />
+                    <Button Grid.Column="4" Text="+ Yeni Kitap" Command="{Binding GoToNewKitapPageCommand}" WidthRequest="120" Style="{StaticResource NewBookButtonStyle}" />
+                </Grid>
+
+                <!-- Kitap Listesi -->
+                <Border BackgroundColor="White" Padding="15" StrokeShape="RoundRectangle 10" StrokeThickness="0" Style="{StaticResource CommonShadowStyle}">
+                    <Grid RowDefinitions="Auto, *" RowSpacing="5">
+                        <!-- Başlıklar -->
+                        <Grid ColumnDefinitions="2*, 1.5*, 1*, 1.5*, 1*, 0.8*, 0.8*, 1.2*, Auto" Padding="5" BackgroundColor="#F5F5F5" ColumnSpacing="5">
+                            <Label Text="KİTAP ADI" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="YAZAR" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="TÜR" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="3" Text="YAYINEVİ" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="4" Text="ISBN" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="5" Text="SAYFA" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="6" Text="BASIM" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="7" Text="ADET" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" />
+                            <Label Grid.Column="8" Text="İŞLEMLER" FontAttributes="Bold" TextColor="#333333" VerticalOptions="Center" HorizontalOptions="Center"/>
+                        </Grid>
+
+                        <!-- Liste -->
+                        <CollectionView Grid.Row="1"
+                                        ItemsSource="{Binding FiltrelenmisKitaplar}"
+                                        VerticalOptions="FillAndExpand">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" ItemSpacing="1" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.EmptyView>
+                                <Label Text="Sonuç bulunamadı." HorizontalOptions="Center" VerticalOptions="Center" FontSize="16" TextColor="#666666"/>
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Kitap">
+                                    <Border StrokeThickness="0.5" Stroke="#E0E0E0" Padding="10,5" BackgroundColor="White">
+                                        <Grid ColumnDefinitions="2*, 1.5*, 1*, 1.5*, 1*, 0.8*, 0.8*, 1.2*, Auto" ColumnSpacing="5" HeightRequest="50">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:KitaplarPageViewModel}}, Path=GoToKitapDetaylariCommand}" CommandParameter="{Binding .}" />
+                                            </Grid.GestureRecognizers>
+
+                                            <Label Text="{Binding Ad}" Grid.Column="0" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding Yazar}" Grid.Column="1" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding KitapTuru}" Grid.Column="2" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding Yayinevi}" Grid.Column="3" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding ISBN}" Grid.Column="4" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding SayfaSayisi}" Grid.Column="5" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding BasimYili}" Grid.Column="6" VerticalOptions="Center" TextColor="#333333" />
+                                            <Label Text="{Binding MevcutAdet}" Grid.Column="7" VerticalOptions="Center" TextColor="#333333" />
+
+                                            <HorizontalStackLayout Grid.Column="8" Spacing="5" HorizontalOptions="Center" VerticalOptions="Center">
+                                                <Button Text="Detay"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:KitaplarPageViewModel}}, Path=GoToKitapDetaylariCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="#17A2B8" TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                        CornerRadius="5" HeightRequest="35" WidthRequest="65" Padding="0"/>
+                                                <Button Text="Düzenle"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:KitaplarPageViewModel}}, Path=EditKitapCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="#FFC107" TextColor="Black" FontSize="12" FontAttributes="Bold"
+                                                        CornerRadius="5" HeightRequest="35" WidthRequest="75" Padding="0"/>
+                                                <Button Text="Sil"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:KitaplarPageViewModel}}, Path=DeleteKitapCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="#DC3545" TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                        CornerRadius="5" HeightRequest="35" WidthRequest="50" Padding="0"/>
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+
+                <!-- Yükleniyor Göstergesi -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                   Color="#4A90E2"
+                                   VerticalOptions="Center" HorizontalOptions="Center"
+                                   HeightRequest="50" WidthRequest="50" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

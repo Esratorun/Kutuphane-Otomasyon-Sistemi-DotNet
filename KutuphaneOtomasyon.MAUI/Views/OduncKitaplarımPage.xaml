@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.OduncKitaplarimPage"
+             x:DataType="viewmodels:OduncKitaplarimViewModel"
+             Title="Ödünç Aldığım Kitaplar"
+             BackgroundColor="#F7F8FC">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadOduncKitaplarCommand}"/>
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15,10" StrokeThickness="0">
+            <Grid ColumnDefinitions="Auto, *">
+                <Button Grid.Column="0" Text="← Geri Dön" Command="{Binding GoBackCommand}" BackgroundColor="#6C757D" TextColor="White" CornerRadius="8" />
+                <Label Grid.Column="1" Text="Ödünç Aldığım Kitaplar" FontSize="22" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding OduncAlinanlar}" Margin="10"
+                        EmptyView="Şu an üzerinizde ödünç alınmış kitap bulunmamaktadır.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:OduncIslemi">
+                    <Border Stroke="#DDDDDD" StrokeThickness="1" Padding="15" Margin="5" StrokeShape="RoundRectangle 8">
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="5">
+                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Kitap.Ad}" FontSize="18" FontAttributes="Bold" />
+                            <Label Grid.Row="1" Grid.Column="0" Text="{Binding Kitap.Yazar, StringFormat='Yazar: {0}'}" TextColor="Gray" />
+
+                            <Label Grid.Row="2" Grid.Column="0">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Alış Tarihi: "/>
+                                        <Span Text="{Binding AlisTarihi, StringFormat='{0:dd.MM.yyyy}'}" FontAttributes="Bold"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Grid.RowSpan="3" HorizontalOptions="End" VerticalOptions="Center" Spacing="5">
+                                <Label Text="Teslim Tarihi" HorizontalTextAlignment="End" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding TeslimTarihi, StringFormat='{0:dd.MM.yyyy}'}" HorizontalTextAlignment="End" FontSize="16" FontAttributes="Bold">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Durum}" Value="{x:Static models:TeslimDurumu.Gecikmis}">
+                                            <Setter Property="TextColor" Value="Red" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>

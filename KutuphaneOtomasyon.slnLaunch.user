@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "Yeni Profil",
+    "Projects": [
+      {
+        "Path": "KutuphaneOtomasyon.API\\KutuphaneOtomasyon.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "KutuphaneOtomasyon.Core\\KutuphaneOtomasyon.Core.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "KutuphaneOtomasyon.MAUI\\KutuphaneOtomasyon.MAUI.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

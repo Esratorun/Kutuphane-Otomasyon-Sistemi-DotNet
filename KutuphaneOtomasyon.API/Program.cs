@@ -1,0 +1,58 @@
+using KutuphaneOtomasyon.API.Data;
+using KutuphaneOtomasyon.API.Endpoints; 
+using KutuphaneOtomasyon.API.Services;
+using KutuphaneOtomasyon.Core.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// --- Servisleri Container'a Ekleme ---
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<KutuphaneOtomasyonDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Servislerin doðru sýnýflarla eþleþtirilmesi
+builder.Services.AddScoped<IKitapService, KitapService>();
+builder.Services.AddScoped<IUyeService, UyeService>();
+builder.Services.AddScoped<IYonetimService, YonetimService>();
+builder.Services.AddScoped<IOduncIslemiService, OduncIslemiService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+
+//  HTTP Ýstek Ýþlem Hattýný Yapýlandýrma 
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseCors("AllowAll");
+app.UseAuthentication();
+app.UseAuthorization();
+
+// --- API Endpoint'lerini Kaydetme ---
+
+app.MapUyeEndpoints();
+app.MapKitapEndpoints();
+app.MapOduncIslemleriEndpoints();
+app.MapYonetimEndpoints();
+
+app.Run();

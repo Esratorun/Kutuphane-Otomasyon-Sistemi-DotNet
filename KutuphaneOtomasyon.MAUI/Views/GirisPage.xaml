@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.GirisPage"
+             x:DataType="viewmodels:GirisPageViewModel"
+             Title="Giriş Sayfası"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#4A90E2" Offset="0.0" />
+                <GradientStop Color="#50B3F1" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Frame Margin="30" Padding="30" CornerRadius="15" HasShadow="True"
+               BackgroundColor="White" HorizontalOptions="Center" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="20" WidthRequest="500">
+
+                <Image Source="logo.jpg" WidthRequest="80" HeightRequest="80" HorizontalOptions="Center" Margin="0,0,0,10"/>
+                <Label Text="Isparta Uygulamalı Bilimler Kütüphanesi" FontSize="22" FontAttributes="Bold" TextColor="#333333" HorizontalOptions="Center" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" Margin="0,-10,0,20"/>
+
+                <Entry Text="{Binding Tc}" Placeholder="TC Kimlik Numarası" Keyboard="Numeric" MaxLength="11" ClearButtonVisibility="WhileEditing" />
+
+                <Entry Text="{Binding Sifre}" Placeholder="Şifre" IsPassword="True" ClearButtonVisibility="WhileEditing" />
+
+                <Button Command="{Binding GirisYapCommand}" Text="Giriş Yap" FontSize="18" FontAttributes="Bold" BackgroundColor="#4CAF50" TextColor="White" CornerRadius="8" HeightRequest="50" Margin="0,10,0,0"/>
+
+                <Label Text="Kayıt Ol" TextColor="#4A90E2" FontSize="16" HorizontalOptions="Center" Margin="0,10,0,20">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToKayitPageCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Label Text="Kullanıcı Tipi" FontSize="14" TextColor="#666666" HorizontalOptions="Center" Margin="0,0,0,5"/>
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Button Text="ÜYE" Command="{Binding SetKullaniciTuruCommand}" CommandParameter="ÜYE" BackgroundColor="#FFC107" TextColor="White" CornerRadius="8" WidthRequest="120"/>
+                    <Button Text="YÖNETİCİ" Command="{Binding SetKullaniciTuruCommand}" CommandParameter="YÖNETİCİ" BackgroundColor="#2196F3" TextColor="White" CornerRadius="8" WidthRequest="120"/>
+                    <Button Text="PERSONEL" Command="{Binding SetKullaniciTuruCommand}" CommandParameter="PERSONEL" BackgroundColor="#9C27B0" TextColor="White" CornerRadius="8" WidthRequest="120"/>
+                </HorizontalStackLayout>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#4A90E2" />
+
+            </VerticalStackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

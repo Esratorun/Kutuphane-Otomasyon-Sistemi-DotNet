@@ -1,0 +1,6 @@
+@KutuphaneOtomasyon.API_HostAddress = http://localhost:5067
+
+GET {{KutuphaneOtomasyon.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

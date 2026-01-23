@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:KutuphaneOtomasyon.MAUI.ViewModels"
+             xmlns:models="clr-namespace:KutuphaneOtomasyon.Core.Models;assembly=KutuphaneOtomasyon.Core"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="KutuphaneOtomasyon.MAUI.Views.OduncVermePage"
+             x:DataType="viewmodels:OduncVermePageViewModel"
+             Title="Ödünç Verme İşlemi">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing" Command="{Binding LoadDataCommand}"/>
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="15" RowSpacing="10" BackgroundColor="#F0F2F5">
+        <Border Grid.Row="0" Padding="10" BackgroundColor="White" StrokeShape="RoundRectangle 10">
+            <Grid ColumnDefinitions="*">
+                <Button Text="← Geri Dön" Command="{Binding GoBackCommand}" HorizontalOptions="Start"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                <SearchBar Grid.Row="0" Placeholder="Kitap adı, yazar, ISBN ara..." Text="{Binding KitapAramaMetni, Mode=TwoWay}"/>
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Kitaplar}" SelectionMode="Single" SelectedItem="{Binding SeciliKitap, Mode=TwoWay}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Kitap">
+                            <Border Padding="10" Margin="2" Stroke="LightGray" StrokeThickness="1" StrokeShape="RoundRectangle 5">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Ad}" FontAttributes="Bold" FontSize="16"/>
+                                    <Label Text="{Binding Yazar, StringFormat='Yazar: {0}'}"/>
+                                    <Label Text="{Binding ISBN, StringFormat='ISBN: {0}'}"/>
+                                    <Label Text="{Binding MevcutAdet, StringFormat='Stok: {0}'}" FontAttributes="Italic"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+
+            <Grid Grid.Column="1" RowDefinitions="Auto, *">
+                <SearchBar Grid.Row="0" Placeholder="Üye adı, soyadı, TC ara..." Text="{Binding UyeAramaMetni, Mode=TwoWay}"/>
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Uyeler}" SelectionMode="Single" SelectedItem="{Binding SeciliUye, Mode=TwoWay}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Uye">
+                            <Border Padding="10" Margin="2" Stroke="LightGray" StrokeThickness="1" StrokeShape="RoundRectangle 5">
+                                <VerticalStackLayout Spacing="2">
+                                    <HorizontalStackLayout Spacing="5">
+                                        <Label Text="{Binding Ad}" FontAttributes="Bold" FontSize="16"/>
+                                        <Label Text="{Binding Soyad}" FontAttributes="Bold" FontSize="16"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Tc, StringFormat='TC: {0}'}"/>
+                                    <Label Text="{Binding Telefon, StringFormat='Tel: {0}'}"/>
+                                    <Label Text="{Binding Email, StringFormat='Email: {0}'}" LineBreakMode="TailTruncation"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Padding="15" BackgroundColor="White" StrokeShape="RoundRectangle 10">
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <Label Text="Seçilen Kitap:" FontAttributes="Bold"/>
+                    <Label Text="{Binding SeciliKitap.Ad, FallbackValue='Kitap seçilmedi'}"/>
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <Label Text="Seçilen Üye:" FontAttributes="Bold"/>
+                    <HorizontalStackLayout Spacing="5">
+                        <Label Text="{Binding SeciliUye.Ad, FallbackValue='Üye'}"/>
+                        <Label Text="{Binding SeciliUye.Soyad, FallbackValue='Seçilmedi'}"/>
+                    </HorizontalStackLayout>
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <Label Text="Ödünç Tarihi:" FontAttributes="Bold"/>
+                    <DatePicker Date="{Binding OduncTarihi}"/>
+                </HorizontalStackLayout>
+                <Button Text="Ödünç Ver" Command="{Binding OduncVerCommand}" HorizontalOptions="End" BackgroundColor="ForestGreen" TextColor="White"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="DarkBlue" VerticalOptions="Center" HorizontalOptions="Center"/>
+    </Grid>
+</ContentPage>
