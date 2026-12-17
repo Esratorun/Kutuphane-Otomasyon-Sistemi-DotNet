@@ -96,7 +96,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                     await context.SaveChangesAsync();
                 }
                 return Guvenlik.Oturum(uye.Id, Guvenlik.Uye);
-            });
+            }).RequireRateLimiting("giris");
 
             group.MapGet("/search", async (string? query, ClaimsPrincipal user, KutuphaneOtomasyonDbContext context) =>
             {
@@ -358,7 +358,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                     await context.SaveChangesAsync();
                 }
                 return Guvenlik.Oturum(yonetici.Id, yonetici.Rol);
-            });
+            }).RequireRateLimiting("giris");
 
             group.MapGet("/search", async (string? query, KutuphaneOtomasyonDbContext context) =>
             {
