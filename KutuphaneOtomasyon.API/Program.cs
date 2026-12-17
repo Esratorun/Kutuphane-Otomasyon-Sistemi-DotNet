@@ -1,4 +1,6 @@
+using KutuphaneOtomasyon.API;
 using KutuphaneOtomasyon.API.Data;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using KutuphaneOtomasyon.API.Endpoints; 
 using KutuphaneOtomasyon.API.Services;
 using KutuphaneOtomasyon.Core.Interfaces;
@@ -30,8 +32,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddAuthentication();
-builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
+    .AddBearerToken(o => o.BearerTokenExpiration = TimeSpan.FromHours(8));
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(Guvenlik.PersonelPolitikasi, p => p.RequireRole(Guvenlik.Personel, Guvenlik.Yonetici));
+    o.AddPolicy(Guvenlik.YoneticiPolitikasi, p => p.RequireRole(Guvenlik.Yonetici));
+});
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolver = Guvenlik.SifreyiGizle());
 
 var app = builder.Build();
 
@@ -43,7 +51,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();

@@ -104,7 +104,7 @@ namespace KutuphaneOtomasyon.MAUI.ViewModels
                 string.IsNullOrWhiteSpace(Personel.Email) ||
                 string.IsNullOrWhiteSpace(Personel.Telefon) ||
                 string.IsNullOrWhiteSpace(Personel.Tc) ||
-                string.IsNullOrWhiteSpace(Personel.Sifre))
+                (Personel.Id == 0 && string.IsNullOrWhiteSpace(Personel.Sifre)))
             {
                 await Shell.Current.DisplayAlert("Hata", "Lütfen tüm zorunlu alanları doldurun.", "Tamam");
                 return;

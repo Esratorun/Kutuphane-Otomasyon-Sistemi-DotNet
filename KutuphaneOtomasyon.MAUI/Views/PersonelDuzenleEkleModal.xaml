@@ -56,7 +56,7 @@
                     <Entry Text="{Binding Personel.Tc}" Placeholder="TC Kimlik Numarası" ClearButtonVisibility="WhileEditing" Keyboard="Numeric" MaxLength="11" />
 
                     <Label Text="Şifre:" FontSize="16" TextColor="#333333" />
-                    <Entry Text="{Binding Personel.Sifre}" Placeholder="Şifre" IsPassword="True" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
+                    <Entry Text="{Binding Personel.Sifre}" Placeholder="Şifre (güncellerken boş bırakılırsa değişmez)" IsPassword="True" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
 
                     <!-- Rol alanı gizli veya sadece okunur olabilir çünkü bu sayfa sadece Personel içindir. -->
                     <!-- <Label Text="Rol:" FontSize="16" TextColor="#333333" /> -->

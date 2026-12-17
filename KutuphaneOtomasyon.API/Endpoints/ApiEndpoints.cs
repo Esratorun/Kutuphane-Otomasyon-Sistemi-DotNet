@@ -3,6 +3,7 @@ using KutuphaneOtomasyon.Core.Interfaces;
 using KutuphaneOtomasyon.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace KutuphaneOtomasyon.API.Endpoints
 {
@@ -22,16 +23,17 @@ namespace KutuphaneOtomasyon.API.Endpoints
             var group = app.MapGroup("/api/uyeler").WithTags("Üyeler");
 
             group.MapGet("/", async (IUyeService service) =>
-                Results.Ok(await service.GetAllUyelerAsync()));
+                Results.Ok(await service.GetAllUyelerAsync())).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
-            group.MapGet("/{id:int}", async (int id, IUyeService service) =>
+            group.MapGet("/{id:int}", async (int id, ClaimsPrincipal user, IUyeService service) =>
             {
+                if (!user.PersonelMi() && user.KimlikNo() != id) return Results.Forbid();
                 var uye = await service.GetUyeByIdAsync(id);
                 return uye is not null ? Results.Ok(uye) : Results.NotFound();
-            });
+            }).RequireAuthorization();
 
             group.MapGet("/count", async (KutuphaneOtomasyonDbContext context) =>
-                Results.Ok(await context.Uyeler.CountAsync()));
+                Results.Ok(await context.Uyeler.CountAsync())).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPost("/", async (Uye uye, IUyeService service, KutuphaneOtomasyonDbContext context) =>
             {
@@ -44,19 +46,28 @@ namespace KutuphaneOtomasyon.API.Endpoints
                     return Results.Conflict("Bu e-posta adresi zaten kayıtlı.");
                 }
 
+                uye.Sifre = Guvenlik.Hashle(uye.Sifre);
                 await service.AddUyeAsync(uye);
                 return Results.Created($"/api/uyeler/{uye.Id}", uye);
             });
 
-            group.MapPut("/{id:int}", async (int id, Uye uye, IUyeService service) =>
+            group.MapPut("/{id:int}", async (int id, Uye uye, ClaimsPrincipal user, IUyeService service, KutuphaneOtomasyonDbContext context) =>
             {
                 if (id != uye.Id)
                 {
                     return Results.BadRequest("ID uyuşmazlığı.");
                 }
+                if (!user.PersonelMi() && user.KimlikNo() != id) return Results.Forbid();
+
+                var mevcut = await context.Uyeler.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
+                if (mevcut == null) return Results.NotFound();
+                // Üye kendi TC numarasını değiştiremez; boş şifre "değiştirme" demektir.
+                if (!user.PersonelMi()) uye.Tc = mevcut.Tc;
+                uye.Sifre = string.IsNullOrEmpty(uye.Sifre) ? mevcut.Sifre : Guvenlik.Hashle(uye.Sifre);
+
                 await service.UpdateUyeAsync(uye);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization();
 
             group.MapDelete("/{id:int}", async (int id, IUyeService service) =>
             {
@@ -66,7 +77,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.DeleteUyeAsync(id);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPost("/login", async (LoginRequest request, KutuphaneOtomasyonDbContext context) =>
             {
@@ -75,15 +86,26 @@ namespace KutuphaneOtomasyon.API.Endpoints
                     return Results.BadRequest("TC Kimlik Numarası ve Şifre boş bırakılamaz.");
                 }
                 var uye = await context.Uyeler.FirstOrDefaultAsync(u => u.Tc == request.Tc);
-                if (uye == null || uye.Sifre != request.Sifre)
+                if (uye == null || !Guvenlik.Dogrula(uye.Sifre, request.Sifre))
                 {
                     return Results.Unauthorized();
                 }
-                return Results.Ok(new { Message = "Giriş başarılı!" });
+                if (!Guvenlik.OzetMi(uye.Sifre))
+                {
+                    uye.Sifre = Guvenlik.Hashle(request.Sifre);
+                    await context.SaveChangesAsync();
+                }
+                return Guvenlik.Oturum(uye.Id, Guvenlik.Uye);
             });
 
-            group.MapGet("/search", async (string? query, KutuphaneOtomasyonDbContext context) =>
+            group.MapGet("/search", async (string? query, ClaimsPrincipal user, KutuphaneOtomasyonDbContext context) =>
             {
+                // Üye yalnızca kendi kaydını görür.
+                if (!user.PersonelMi())
+                {
+                    var kendiId = user.KimlikNo();
+                    return Results.Ok(await context.Uyeler.Where(u => u.Id == kendiId).ToListAsync());
+                }
                 if (string.IsNullOrWhiteSpace(query))
                 {
                     return Results.Ok(await context.Uyeler.ToListAsync());
@@ -97,13 +119,13 @@ namespace KutuphaneOtomasyon.API.Endpoints
                                   (u.Tc != null && u.Tc.ToLower().Contains(lowerCaseQuery)))
                     .ToListAsync();
                 return Results.Ok(results);
-            });
+            }).RequireAuthorization();
         }
 
         // --- Kitap Endpoints ---
         public static void MapKitapEndpoints(this IEndpointRouteBuilder app)
         {
-            var group = app.MapGroup("/api/kitaplar").WithTags("Kitaplar");
+            var group = app.MapGroup("/api/kitaplar").WithTags("Kitaplar").RequireAuthorization();
 
             group.MapGet("/", async (IKitapService service) =>
                 Results.Ok(await service.GetAllKitaplarAsync()));
@@ -130,7 +152,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
             {
                 await service.AddKitapAsync(kitap);
                 return Results.Created($"/api/kitaplar/{kitap.Id}", kitap);
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPut("/{id:int}", async (int id, Kitap kitap, IKitapService service) =>
             {
@@ -140,7 +162,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.UpdateKitapAsync(kitap);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapDelete("/{id:int}", async (int id, IKitapService service) =>
             {
@@ -150,7 +172,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.DeleteKitapAsync(id);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapGet("/search", async (string? query, KutuphaneOtomasyonDbContext context) =>
             {
@@ -175,30 +197,35 @@ namespace KutuphaneOtomasyon.API.Endpoints
         {
             var group = app.MapGroup("/api/oduncislemleri").WithTags("Ödünç İşlemleri");
 
-            group.MapGet("/", async (IOduncIslemiService service) =>
-                Results.Ok(await service.GetAllOduncIslemleriAsync()));
+            group.MapGet("/", async (ClaimsPrincipal user, IOduncIslemiService service) =>
+            {
+                var islemler = await service.GetAllOduncIslemleriAsync();
+                if (!user.PersonelMi()) islemler = islemler.Where(o => o.UyeId == user.KimlikNo()).ToList();
+                return Results.Ok(islemler);
+            }).RequireAuthorization();
 
-            group.MapGet("/{id:int}", async (int id, IOduncIslemiService service) =>
+            group.MapGet("/{id:int}", async (int id, ClaimsPrincipal user, IOduncIslemiService service) =>
             {
                 var islem = await service.GetOduncIslemiByIdAsync(id);
-                return islem is not null ? Results.Ok(islem) : Results.NotFound();
-            });
+                if (islem is null) return Results.NotFound();
+                return user.PersonelMi() || islem.UyeId == user.KimlikNo() ? Results.Ok(islem) : Results.Forbid();
+            }).RequireAuthorization();
 
             group.MapGet("/count", async (KutuphaneOtomasyonDbContext context) =>
-                Results.Ok(await context.OduncIslemleri.CountAsync()));
+                Results.Ok(await context.OduncIslemleri.CountAsync())).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapGet("/overdueCount", async (KutuphaneOtomasyonDbContext context) =>
             {
                 var count = await context.OduncIslemleri
                     .CountAsync(o => o.TeslimTarihi < DateTime.Now && o.Durum != TeslimDurumu.TeslimEdildi);
                 return Results.Ok(count);
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPost("/", async (OduncIslemi islem, IOduncIslemiService service) =>
             {
                 await service.AddOduncIslemiAsync(islem);
                 return Results.Created($"/api/oduncislemleri/{islem.Id}", islem);
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPut("/{id:int}", async (int id, OduncIslemi islem, IOduncIslemiService service) =>
             {
@@ -208,7 +235,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.UpdateOduncIslemiAsync(islem);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapDelete("/{id:int}", async (int id, IOduncIslemiService service) =>
             {
@@ -218,13 +245,13 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.DeleteOduncIslemiAsync(id);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
             group.MapPost("/{id:int}/gerial", async (int id, IOduncIslemiService service) =>
             {
                 var result = await service.GeriAlAsync(id);
                 return result ? Results.Ok("Kitap başarıyla geri alındı ve stok güncellendi.") : Results.NotFound("Ödünç işlemi bulunamadı.");
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
         }
 
         // --- Yonetim Endpoints ---
@@ -233,13 +260,13 @@ namespace KutuphaneOtomasyon.API.Endpoints
             var group = app.MapGroup("/api/yonetimler").WithTags("Yönetim");
 
             group.MapGet("/", async (IYonetimService service) =>
-                Results.Ok(await service.GetAllYonetimlerAsync()));
+                Results.Ok(await service.GetAllYonetimlerAsync())).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapGet("/{id:int}", async (int id, IYonetimService service) =>
             {
                 var yonetim = await service.GetYonetimByIdAsync(id);
                 return yonetim is not null ? Results.Ok(yonetim) : Results.NotFound();
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapGet("/byrole/{role}", async (string role, KutuphaneOtomasyonDbContext context) =>
             {
@@ -251,45 +278,62 @@ namespace KutuphaneOtomasyon.API.Endpoints
                     .Where(y => y.Rol == role.ToUpper())
                     .ToListAsync();
                 return Results.Ok(filteredYonetimler);
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapGet("/staffCount", async (KutuphaneOtomasyonDbContext context) =>
             {
                 var count = await context.Yonetimler.CountAsync(y => y.Rol == "PERSONEL");
                 return Results.Ok(count);
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapGet("/adminCount", async (KutuphaneOtomasyonDbContext context) =>
             {
                 var count = await context.Yonetimler.CountAsync(y => y.Rol == "YÖNETİCİ");
                 return Results.Ok(count);
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
-            group.MapGet("/bytc/{tc}", async (string tc, KutuphaneOtomasyonDbContext context) =>
+            group.MapGet("/bytc/{tc}", async (string tc, ClaimsPrincipal user, KutuphaneOtomasyonDbContext context) =>
             {
                 var yonetici = await context.Yonetimler.FirstOrDefaultAsync(y => y.Tc == tc);
+                if (!user.IsInRole(Guvenlik.Yonetici) && yonetici?.Id != user.KimlikNo()) return Results.Forbid();
                 return yonetici is not null ? Results.Ok(yonetici) : Results.NotFound();
-            });
+            }).RequireAuthorization(Guvenlik.PersonelPolitikasi);
 
-            group.MapPost("/", async (Yonetim yonetim, IYonetimService service) =>
+            group.MapPost("/", async (Yonetim yonetim, HttpContext http, IYonetimService service, KutuphaneOtomasyonDbContext context) =>
             {
                 if (string.IsNullOrWhiteSpace(yonetim.Rol) || (yonetim.Rol != "PERSONEL" && yonetim.Rol != "YÖNETİCİ"))
                 {
                     return Results.BadRequest("Geçersiz rol belirtildi. Rol 'PERSONEL' veya 'YÖNETİCİ' olmalıdır.");
                 }
+                if (!http.User.IsInRole(Guvenlik.Yonetici))
+                {
+                    // İlk kurulum: hiç yönetici yokken, yalnızca sunucunun kendi bilgisayarından.
+                    var yerel = http.Connection.RemoteIpAddress is { } ip && System.Net.IPAddress.IsLoopback(ip);
+                    var yoneticiVar = await context.Yonetimler.AnyAsync(y => y.Rol == Guvenlik.Yonetici);
+                    if (!yerel || yoneticiVar || yonetim.Rol != Guvenlik.Yonetici) return Results.Unauthorized();
+                }
+                yonetim.Sifre = Guvenlik.Hashle(yonetim.Sifre);
                 await service.AddYonetimAsync(yonetim);
                 return Results.Created($"/api/yonetimler/{yonetim.Id}", yonetim);
             });
 
-            group.MapPut("/{id:int}", async (int id, Yonetim yonetim, IYonetimService service) =>
+            group.MapPut("/{id:int}", async (int id, Yonetim yonetim, IYonetimService service, KutuphaneOtomasyonDbContext context) =>
             {
                 if (id != yonetim.Id)
                 {
                     return Results.BadRequest("ID uyuşmazlığı.");
                 }
+                if (yonetim.Rol != Guvenlik.Personel && yonetim.Rol != Guvenlik.Yonetici)
+                {
+                    return Results.BadRequest("Geçersiz rol belirtildi.");
+                }
+                var mevcut = await context.Yonetimler.AsNoTracking().FirstOrDefaultAsync(y => y.Id == id);
+                if (mevcut == null) return Results.NotFound();
+                yonetim.Sifre = string.IsNullOrEmpty(yonetim.Sifre) ? mevcut.Sifre : Guvenlik.Hashle(yonetim.Sifre);
+
                 await service.UpdateYonetimAsync(yonetim);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapDelete("/{id:int}", async (int id, IYonetimService service) =>
             {
@@ -299,16 +343,21 @@ namespace KutuphaneOtomasyon.API.Endpoints
                 }
                 await service.DeleteYonetimAsync(id);
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
 
             group.MapPost("/login", async (LoginRequest request, KutuphaneOtomasyonDbContext context) =>
             {
                 var yonetici = await context.Yonetimler.FirstOrDefaultAsync(y => y.Tc == request.Tc);
-                if (yonetici == null || yonetici.Sifre != request.Sifre)
+                if (yonetici == null || !Guvenlik.Dogrula(yonetici.Sifre, request.Sifre))
                 {
                     return Results.Unauthorized();
                 }
-                return Results.Ok(new { Message = "Giriş başarılı!" });
+                if (!Guvenlik.OzetMi(yonetici.Sifre))
+                {
+                    yonetici.Sifre = Guvenlik.Hashle(request.Sifre);
+                    await context.SaveChangesAsync();
+                }
+                return Guvenlik.Oturum(yonetici.Id, yonetici.Rol);
             });
 
             group.MapGet("/search", async (string? query, KutuphaneOtomasyonDbContext context) =>
@@ -326,7 +375,7 @@ namespace KutuphaneOtomasyon.API.Endpoints
                                   (y.Tc != null && y.Tc.ToLower().Contains(lowerCaseQuery)))
                     .ToListAsync();
                 return Results.Ok(results);
-            });
+            }).RequireAuthorization(Guvenlik.YoneticiPolitikasi);
         }
     }
 }

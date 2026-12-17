@@ -39,7 +39,7 @@ namespace KutuphaneOtomasyon.MAUI
                 };
 #endif
                 var baseAddress = DeviceInfo.Platform == DevicePlatform.Android ? "http://10.0.2.2:5067" : "https://localhost:7105";
-                return new HttpClient(handler) { BaseAddress = new Uri(baseAddress) };
+                return new HttpClient(new TokenHandler(handler)) { BaseAddress = new Uri(baseAddress) };
             });
 
             builder.Services.AddSingleton<KutuphaneApiClient>();

@@ -58,7 +58,7 @@
                     <Entry Text="{Binding Uye.Tc}" Placeholder="TC Kimlik Numarası" ClearButtonVisibility="WhileEditing" Keyboard="Numeric" MaxLength="11" />
 
                     <Label Text="Şifre:" FontSize="16" TextColor="#333333" />
-                    <Entry Text="{Binding Uye.Sifre}" Placeholder="Şifre" IsPassword="True" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
+                    <Entry Text="{Binding Uye.Sifre}" Placeholder="Şifre (güncellerken boş bırakılırsa değişmez)" IsPassword="True" ClearButtonVisibility="WhileEditing" Keyboard="Text" />
 
                     <!-- Yükleme Göstergesi -->
                     <ActivityIndicator IsRunning="{Binding IsBusy}"
