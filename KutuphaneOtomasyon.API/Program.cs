@@ -58,6 +58,10 @@ using (var kapsam = app.Services.CreateScope())
     try
     {
         var db = kapsam.ServiceProvider.GetRequiredService<KutuphaneOtomasyonDbContext>();
+        // Migration ile gelen ornek uyelerin herkesce bilinen sifreleri gecersiz kilinir
+        foreach (var u in db.Uyeler.ToList())
+            if ((u.Id == 1 && Guvenlik.Dogrula(u.Sifre, "123456")) || (u.Id == 2 && Guvenlik.Dogrula(u.Sifre, "abcdef")))
+                u.Sifre = Guvenlik.Hashle(Guid.NewGuid().ToString("N"));
         foreach (var u in db.Uyeler.ToList())
             if (!string.IsNullOrEmpty(u.Sifre) && !Guvenlik.OzetMi(u.Sifre)) u.Sifre = Guvenlik.Hashle(u.Sifre);
         foreach (var y in db.Yonetimler.ToList())
