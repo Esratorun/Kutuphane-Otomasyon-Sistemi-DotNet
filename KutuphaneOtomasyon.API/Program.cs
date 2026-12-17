@@ -43,6 +43,24 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 
 var app = builder.Build();
 
+// Eski duz metin sifreleri acilista bir kez ozete cevir
+using (var kapsam = app.Services.CreateScope())
+{
+    try
+    {
+        var db = kapsam.ServiceProvider.GetRequiredService<KutuphaneOtomasyonDbContext>();
+        foreach (var u in db.Uyeler.ToList())
+            if (!string.IsNullOrEmpty(u.Sifre) && !Guvenlik.OzetMi(u.Sifre)) u.Sifre = Guvenlik.Hashle(u.Sifre);
+        foreach (var y in db.Yonetimler.ToList())
+            if (!string.IsNullOrEmpty(y.Sifre) && !Guvenlik.OzetMi(y.Sifre)) y.Sifre = Guvenlik.Hashle(y.Sifre);
+        await db.SaveChangesAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Sifre donusumu yapilamadi");
+    }
+}
+
 //  HTTP Ýstek Ýþlem Hattýný Yapýlandýrma 
 
 if (app.Environment.IsDevelopment())
